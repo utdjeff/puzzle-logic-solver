@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ARC a65b410d — GPT Solver</title>
+    <link rel="stylesheet" type="text/css" href="../97999457/styles.css" />
+    <!-- Use the same UI and renderer as 97999457 -->
+    <!-- You must provide a65b410d.js puzzle data in the correct location for this to work fully -->
+  <!-- Load puzzle data for a65b410d; if missing, fallback below will supply a demo obj -->
+  <script src="puzzle-data/a65b410d.js"></script>
+  <!-- Try to load puzzle data, but fallback if missing -->
+  <script>
+      // Fallback: if puzzle-data/a65b410d.js is missing, define a sample obj
+      window.obj = window.obj || {
+        test: [{
+          input: [
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,2,2,2,2,2,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0]
+          ],
+          output: Array.from({length:10},()=>Array(10).fill(0))
+        }]
+      };
+    </script>
+    <script src="../97999457/script.js"></script>
+  </head>
+  <body onload="initTables(); solve_a65b410d_gpt();">
+    <div class="gridContainer">
+      <table id="ingrid" class="tableClass"></table>
+      <table id="outgrid" class="tableClass"></table>
+    </div>
+  <script>
+      // --- GPT logic for a65b410d ---
+      function solve_a65b410d_gpt() {
+        // Use fallback if inGrid/outGrid are not defined
+        if (typeof inGrid === 'undefined' || typeof outGrid === 'undefined') {
+          window.inGrid = obj.test[0].input.map(row => row.slice());
+          window.outGrid = obj.test[0].output.map(row => row.slice());
+        }
+        if (!Array.isArray(inGrid) || !Array.isArray(outGrid)) return;
+        // Reset output grid
+        for (let r = 0; r < outGrid.length; r++) {
+          for (let c = 0; c < outGrid[0].length; c++) {
+            outGrid[r][c] = 0;
+          }
+        }
+
+        // Find the longest horizontal red run (cell value 2) in the input
+        let L = 0;
+        for (let r = 0; r < inGrid.length; r++) {
+          let cur = 0;
+          for (let c = 0; c < inGrid[0].length; c++) {
+            if (inGrid[r][c] === 2) {
+              cur++;
+              if (cur > L) L = cur;
+            } else {
+              cur = 0;
+            }
+          }
+        }
+        if (L <= 0) { synchOutputGrid(); return; }
+
+        // Partition heights (top->green, mid->red, bottom->blue)
+        const hTop = Math.ceil(L/3);
+        const hMid = Math.ceil((L - hTop)/2);
+        // hBot = L - hTop - hMid;
+
+        // Color the triangle at top-left
+        for (let r = 0; r < L; r++) {
+          const width = L - r;
+          let colorId;
+          if (r < hTop) colorId = 3;     // green (id 3)
+          else if (r < hTop + hMid) colorId = 2; // red (id 2)
+          else colorId = 1;              // blue (id 1)
+          for (let c = 0; c < width; c++) outGrid[r][c] = colorId;
+        }
+        synchOutputGrid();
+      }
+    </script>
+  </body>
+</html>

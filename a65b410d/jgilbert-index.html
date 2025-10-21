@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ARC a65b410d — Manual Solver</title>
+    <link rel="stylesheet" type="text/css" href="../97999457/styles.css" />
+    <!-- Load puzzle data first so window.obj is defined -->
+    <script src="puzzle-data/a65b410d.js"></script>
+    <!-- Then load the shared renderer that uses obj to set inGrid/outGrid -->
+    <script src="../97999457/script.js"></script>
+  </head>
+  <body onload="initTables();">
+    <div class="gridContainer">
+      <table id="ingrid" class="tableClass"></table>
+      <table id="outgrid" class="tableClass"></table>
+    </div>
+    <br />
+    <input
+      type="button"
+      class="button button2"
+      value="Clear"
+      onclick="clearOutput();"
+    />
+    <input
+      type="button"
+      class="button button3"
+      value="Solve"
+      onclick="solve_a65b410d_manual();"
+    />
+    <br /><br />
+    <script>
+      // User-defined manual rule implementation for a65b410d
+      // Rule paraphrase:
+      // - Find the row r0 with the longest contiguous red (value 2) run; let its length be n.
+      // - On row r0, paint n red cells starting at col 0 (flush-left).
+      // - For rows above r0 (r = r0-1, r0-2, ... up to 0): paint green (3) segments
+      //   with lengths n+1, n+2, ... respectively (increasing by 1 each row up),
+      //   capped by the grid width.
+      // - For rows below r0 (r = r0+1, r0+2, ... to bottom): paint blue (1) segments
+      //   with lengths n-1, n-2, ... down to 1 (stop when length < 1), flush-left.
+
+      function solve_a65b410d_manual() {
+        // Ensure inGrid/outGrid are sourced from obj like in 97999457
+        if (
+          typeof inGrid === "undefined" ||
+          typeof outGrid === "undefined" ||
+          !Array.isArray(inGrid) ||
+          !Array.isArray(outGrid)
+        ) {
+          if (window.obj && obj.test && obj.test[0]) {
+            window.inGrid = obj.test[0].input.map((row) => row.slice());
+            window.outGrid = obj.test[0].output.map((row) => row.slice());
+          } else {
+            return;
+          }
+        }
+        // Clear output
+        for (let r = 0; r < outGrid.length; r++) {
+          for (let c = 0; c < outGrid[0].length; c++) outGrid[r][c] = 0;
+        }
+
+        const rows = inGrid.length;
+        const cols = inGrid[0].length;
+
+        // Find row with longest contiguous run of red (2)
+        let bestLen = 0;
+        let bestRow = 0;
+        for (let r = 0; r < rows; r++) {
+          let cur = 0,
+            maxRowLen = 0;
+          for (let c = 0; c < cols; c++) {
+            if (inGrid[r][c] === 2) {
+              cur++;
+              if (cur > maxRowLen) maxRowLen = cur;
+            } else cur = 0;
+          }
+          if (maxRowLen > bestLen) {
+            bestLen = maxRowLen;
+            bestRow = r;
+          }
+        }
+
+        if (bestLen <= 0) {
+          synchOutputGrid();
+          return;
+        }
+
+        // Center row (bestRow): red length = bestLen
+        for (let c = 0; c < Math.min(bestLen, cols); c++)
+          outGrid[bestRow][c] = 2;
+
+        // Above rows: green growing lengths: bestLen+1, bestLen+2, ...
+        let len = bestLen + 1;
+        for (let r = bestRow - 1; r >= 0; r--) {
+          const L = Math.min(len, cols);
+          for (let c = 0; c < L; c++) outGrid[r][c] = 3;
+          len++;
+        }
+
+        // Below rows: blue decreasing lengths: bestLen-1, bestLen-2, ... down to 1
+        len = bestLen - 1;
+        for (let r = bestRow + 1; r < rows && len >= 1; r++) {
+          const L = Math.min(len, cols);
+          for (let c = 0; c < L; c++) outGrid[r][c] = 1;
+          len--;
+        }
+
+        synchOutputGrid();
+      }
+    </script>
+  </body>
+</html>

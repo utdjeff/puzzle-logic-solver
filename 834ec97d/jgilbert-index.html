@@ -1,0 +1,95 @@
+<html>
+  <head>
+    <title>ARC 834ec97d - Manual Solution</title>
+    <!-- Reuse shared styles and renderer from 97999457 -->
+    <link rel="stylesheet" type="text/css" href="../97999457/styles.css" />
+    <!-- Load this puzzle's data first so shared script picks up obj.test[0] -->
+    <script src="puzzle-data/834ec97d.js"></script>
+    <script src="../97999457/script.js"></script>
+  </head>
+  <body onload="initTables();">
+    <div class="gridContainer">
+      <table id="ingrid" class="tableClass"></table>
+      <table id="outgrid" class="tableClass"></table>
+    </div>
+    <br />
+    <input
+      type="button"
+      class="button button2"
+      value="Clear"
+      onclick="clearOutput();"
+    />
+    <input
+      type="button"
+      class="button button3"
+      value="Solve"
+      onclick="solve_834ec97d();"
+    />
+    <br /><br />
+
+    <script>
+      // Manual solver for ARC puzzle 834ec97d based on your described rule:
+      // - Find the single seed (first non-zero) at (seedRow, seedCol) with color seedColor
+      // - The seed moves DOWN by one row (clamped to bottom)
+      // - Fill vertical yellow (color 4) stripes from TOP down to the row just above the new seed row.
+      //   Choose the stripe parity so that the cell directly ABOVE the seed's new position is yellow.
+      // - Never paint yellow on the bottom row when the seed ends up at the bottom (already ensured by range).
+      function solve_834ec97d() {
+        if (!Array.isArray(inGrid) || !Array.isArray(outGrid)) return;
+
+        const rows = outGrid.length;
+        const cols = outGrid[0].length;
+
+        // Reset output grid to zeros
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            outGrid[r][c] = 0;
+          }
+        }
+
+        // 1) Locate the seed (first non-zero in reading order)
+        let seedRow = -1,
+          seedCol = -1,
+          seedColor = 0;
+        outer: for (let r = 0; r < inGrid.length; r++) {
+          for (let c = 0; c < inGrid[0].length; c++) {
+            if (inGrid[r][c] !== 0) {
+              seedRow = r;
+              seedCol = c;
+              seedColor = inGrid[r][c];
+              break outer;
+            }
+          }
+        }
+
+        if (seedRow === -1) {
+          // No seed found: nothing to do
+          synchOutputGrid();
+          return;
+        }
+
+        // 2) Move seed down by one (clamp to bottom)
+        const newSeedRow = Math.min(seedRow + 1, rows - 1);
+
+        // 3) Fill vertical yellow stripes from top to row just above the new seed row
+        //    Parity chosen so that the column above the seed is colored
+        const stripeParity = seedCol % 2; // columns with same parity as seedCol are filled
+        const topFillEnd = Math.max(0, newSeedRow - 1); // inclusive end row for stripes
+        for (let r = 0; r <= topFillEnd; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (c % 2 === stripeParity) {
+              outGrid[r][c] = 4; // yellow
+            } else {
+              outGrid[r][c] = 0; // keep black
+            }
+          }
+        }
+
+        // 4) Place the seed at its new position (never paints yellow on bottom row if seed is bottom)
+        outGrid[newSeedRow][seedCol] = seedColor;
+
+        synchOutputGrid();
+      }
+    </script>
+  </body>
+</html>
